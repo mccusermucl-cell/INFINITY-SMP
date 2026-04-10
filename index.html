@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infinity SMP | Tier List</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="header-left">
+            <div class="logo">INFINITY SMP</div>
+            <nav class="nav-links">
+                <a href="#" class="nav-item active">Leaderboard</a>
+                <a href="#" class="nav-item">Information</a>
+            </nav>
+        </div>
+        
+        <div class="header-right">
+            <div class="server-ip">
+                <span class="ip-label">SERVER IP</span>
+                <span class="ip-address">play.infinitysmp.com</span>
+            </div>
+            <button id="login-nav-btn" class="auth-trigger" onclick="openModal()">
+                <i class="fas fa-user-circle"></i> Login
+            </button>
+            <a href="https://discord.gg/SrydqrtqCG" target="_blank" class="discord-pill">
+                <i class="fab fa-discord"></i>
+            </a>
+        </div>
+    </header>
+
+    <div id="login-modal" class="modal">
+        <div class="modal-card">
+            <div class="modal-tabs">
+                <button class="modal-tab active" onclick="switchTab('login')">Login</button>
+                <button class="modal-tab" onclick="switchTab('signup')">Sign Up</button>
+            </div>
+            <div id="login-form" class="auth-form">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="username-input" placeholder="Minecraft Username">
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="password-input" placeholder="Password">
+                </div>
+                <button class="submit-auth" onclick="attemptLogin()">Sign In</button>
+            </div>
+            <div id="signup-form" class="auth-form" style="display:none;">
+                <div class="input-group">
+                    <i class="fas fa-user-plus"></i>
+                    <input type="text" id="new-username" placeholder="Minecraft Username">
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-key"></i>
+                    <input type="password" id="new-password" placeholder="Create Password">
+                </div>
+                <button class="submit-auth" onclick="createNewAccount()">Register</button>
+            </div>
+            <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+        </div>
+    </div>
+
+    <div id="profile-overlay" class="modal">
+        <div class="modal-card profile-card">
+            <div class="profile-banner">
+                <button class="close-profile" onclick="closeProfile()">&times;</button>
+                <div class="profile-main-info">
+                    <img src="" id="prof-avatar" alt="Avatar">
+                    <div>
+                        <h2 id="prof-name">Player Name</h2>
+                        <span id="prof-rank">Rank #1</span>
+                    </div>
+                </div>
+            </div>
+            <div class="profile-content">
+                <div class="clips-section">
+                    <h3><i class="fas fa-video"></i> Combat Clips</h3>
+                    <div id="clips-container" class="clips-grid">
+                        <p class="no-clips">No clips uploaded yet.</p>
+                    </div>
+                </div>
+                <div id="add-clip-box" style="display:none;" class="add-clip-form">
+                    <h4>Add New Clip</h4>
+                    <input type="text" id="clip-url" placeholder="YouTube or Streamable Link">
+                    <button onclick="submitClip()">Post Clip</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="admin-controls" id="admin-panel" style="display:none;">
+        <div class="admin-bar">
+            <span>⚠️ Admin Mode Active</span>
+            <button onclick="showAddPlayerForm()">+ Add New Player</button>
+            <button onclick="logout()" style="background: #333; color: white;">Logout</button>
+        </div>
+        <div id="add-player-form" style="display:none; background: #1e1e24; padding: 20px; border-bottom: 2px solid var(--accent);">
+            <div style="max-width: 1100px; margin: 0 auto; display: flex; gap: 10px; flex-wrap: wrap;">
+                <input type="text" id="new-p-name" placeholder="Minecraft Username">
+                <input type="number" id="new-p-points" placeholder="Points">
+                <select id="new-p-region">
+                    <option value="na">North America (NA)</option>
+                    <option value="eu">Europe (EU)</option>
+                </select>
+                <input type="text" id="new-p-tier" placeholder="Main Tier (HT1)">
+                <button onclick="addNewPlayerToLB()" class="submit-auth" style="width: auto; margin: 0; padding: 0 20px;">Add Player</button>
+                <button onclick="hideAddPlayerForm()" class="modal-cancel" style="width: auto; margin: 0; padding: 0 20px;">Cancel</button>
+            </div>
+        </div>
+    </section>
+
+    <main>
+        <section class="account-header">
+            <div class="player-row my-profile" onclick="openProfile(currentUser.name, 'N/A')">
+                <div class="rank-num">#</div>
+                <div class="avatar-box">
+                    <img src="https://minotar.net/armor/body/Steve/100.png" id="user-pfp">
+                </div>
+                <div class="player-info">
+                    <h2 id="display-username">Guest</h2>
+                    <p><i class="fas fa-shield-alt"></i> <span id="display-role">Unranked</span></p>
+                </div>
+            </div>
+        </section>
+
+        <section class="leaderboard-container" id="lb-main">
+            <div class="lb-header">
+                <span>#</span>
+                <span>PLAYER</span>
+                <span>REGION</span>
+                <span>TIERS</span>
+            </div>
+            
+            <div class="player-row" onclick="openProfile('ItzRealMe', '1')">
+                <div class="rank-num gold">1.</div>
+                <div class="avatar-box"><img src="https://minotar.net/armor/body/ItzRealMe/100.png"></div>
+                <div class="player-info">
+                    <span class="p-name">ItzRealMe</span>
+                    <span class="p-points"><i class="fas fa-gem"></i> Combat Master (330 points)</span>
+                </div>
+                <div class="region-tag na">NA</div>
+                <div class="tier-badges">
+                    <div class="tier-icon sword ht3">HT3</div>
+                    <div class="tier-icon pot ht1">HT1</div>
+                    <div class="tier-icon uhc ht1">HT1</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let users = {
+            "Infinity_Owner": { pass: "Inf88_Owner", role: "Owner" },
+            "Staff_Member": { pass: "Admin_Access_2026", role: "Admin" }
+        };
+        let currentUser = null;
+        let playerClips = JSON.parse(localStorage.getItem('infinity_clips')) || {};
+
+        function openModal() { document.getElementById('login-modal').style.display = 'block'; }
+        function closeModal() { document.getElementById('login-modal').style.display = 'none'; }
+        
+        function switchTab(type) {
+            const loginForm = document.getElementById('login-form');
+            const signupForm = document.getElementById('signup-form');
+            const tabs = document.querySelectorAll('.modal-tab');
+            if (type === 'login') {
+                loginForm.style.display = 'flex'; signupForm.style.display = 'none';
+                tabs[0].classList.add('active'); tabs[1].classList.remove('active');
+            } else {
+                loginForm.style.display = 'none'; signupForm.style.display = 'flex';
+                tabs[1].classList.add('active'); tabs[0].classList.remove('active');
+            }
+        }
+
+        function attemptLogin() {
+            const user = document.getElementById('username-input').value;
+            const pass = document.getElementById('password-input').value;
+            if (users[user] && users[user].pass === pass) {
+                currentUser = users[user];
+                currentUser.name = user; // Store name for clip logic
+                document.getElementById('display-username').innerText = user;
+                document.getElementById('display-role').innerText = currentUser.role;
+                document.getElementById('user-pfp').src = `https://minotar.net/armor/body/${user}/100.png`;
+                
+                if (currentUser.role === "Owner" || currentUser.role === "Admin") {
+                    showAdminPanel();
+                }
+                document.getElementById('login-nav-btn').style.display = 'none';
+                closeModal();
+            } else { alert("Invalid login"); }
+        }
+
+        // Profile & Clips Logic
+        function openProfile(name, rank) {
+            if (name === "Guest") return;
+            document.getElementById('profile-overlay').style.display = 'block';
+            document.getElementById('prof-name').innerText = name;
+            document.getElementById('prof-rank').innerText = `Rank #${rank}`;
+            document.getElementById('prof-avatar').src = `https://minotar.net/armor/body/${name}/100.png`;
+
+            const addBox = document.getElementById('add-clip-box');
+            addBox.style.display = (currentUser && currentUser.name === name) ? 'block' : 'none';
+            renderClips(name);
+        }
+
+        function closeProfile() { document.getElementById('profile-overlay').style.display = 'none'; }
+
+        function submitClip() {
+            const url = document.getElementById('clip-url').value;
+            const name = document.getElementById('prof-name').innerText;
+            if (!url.includes('youtube.com') && !url.includes('youtu.be') && !url.includes('streamable')) {
+                return alert("Valid YouTube/Streamable link required.");
+            }
+            if (!playerClips[name]) playerClips[name] = [];
+            playerClips[name].push(url);
+            localStorage.setItem('infinity_clips', JSON.stringify(playerClips));
+            document.getElementById('clip-url').value = '';
+            renderClips(name);
+        }
+
+        function renderClips(name) {
+            const container = document.getElementById('clips-container');
+            container.innerHTML = '';
+            if (!playerClips[name] || playerClips[name].length === 0) {
+                container.innerHTML = '<p class="no-clips">No clips uploaded yet.</p>';
+                return;
+            }
+            playerClips[name].forEach(url => {
+                let embedUrl = url;
+                if(url.includes('youtube.com')) embedUrl = url.replace("watch?v=", "embed/");
+                if(url.includes('youtu.be')) embedUrl = url.replace("youtu.be/", "www.youtube.com/embed/");
+                
+                const clipItem = document.createElement('div');
+                clipItem.className = 'clip-item';
+                clipItem.innerHTML = `<iframe src="${embedUrl}" frameborder="0" allowfullscreen></iframe>`;
+                container.appendChild(clipItem);
+            });
+        }
+
+        // Admin & Row Logic
+        function showAdminPanel() {
+            document.getElementById('admin-panel').style.display = 'block';
+            document.querySelectorAll('#lb-main .player-row').forEach(row => {
+                if (!row.querySelector('.admin-row-controls')) addAdminButtons(row);
+            });
+        }
+
+        function addAdminButtons(row) {
+            const controls = document.createElement('div');
+            controls.className = 'admin-row-controls';
+            controls.innerHTML = `
+                <button onclick="event.stopPropagation(); moveRow(this, -1)"><i class="fas fa-chevron-up"></i></button>
+                <button onclick="event.stopPropagation(); moveRow(this, 1)"><i class="fas fa-chevron-down"></i></button>
+                <button onclick="event.stopPropagation(); removePlayer(this)" class="del-btn"><i class="fas fa-trash"></i></button>
+            `;
+            row.appendChild(controls);
+        }
+
+        function addNewPlayerToLB() {
+            const name = document.getElementById('new-p-name').value;
+            const pts = document.getElementById('new-p-points').value;
+            const reg = document.getElementById('new-p-region').value;
+            const tier = document.getElementById('new-p-tier').value.toUpperCase();
+            if (!name || !pts || !tier) return alert("Fill fields");
+
+            const row = document.createElement('div');
+            row.className = 'player-row';
+            const currentCount = document.querySelectorAll('#lb-main .player-row').length + 1;
+            row.onclick = () => openProfile(name, currentCount);
+            row.innerHTML = `
+                <div class="rank-num">0.</div>
+                <div class="avatar-box"><img src="https://minotar.net/armor/body/${name}/100.png"></div>
+                <div class="player-info">
+                    <span class="p-name">${name}</span>
+                    <span class="p-points"><i class="fas fa-gem"></i> Combat Ace (${pts} points)</span>
+                </div>
+                <div class="region-tag ${reg}">${reg.toUpperCase()}</div>
+                <div class="tier-badges">
+                    <div class="tier-icon sword ${tier.toLowerCase()}">${tier}</div>
+                    <div class="tier-icon pot lt2">-</div>
+                    <div class="tier-icon uhc lt2">-</div>
+                </div>`;
+            document.getElementById('lb-main').appendChild(row);
+            if (currentUser && (currentUser.role === 'Owner' || currentUser.role === 'Admin')) addAdminButtons(row);
+            updateRanks();
+        }
+
+        function updateRanks() {
+            const rows = document.querySelectorAll('#lb-main .player-row');
+            rows.forEach((row, index) => {
+                const rank = index + 1;
+                row.querySelector('.rank-num').innerText = rank + ".";
+                const pName = row.querySelector('.p-name').innerText;
+                row.onclick = () => openProfile(pName, rank);
+            });
+        }
+
+        function moveRow(btn, dir) {
+            const row = btn.closest('.player-row');
+            if (dir === -1 && row.previousElementSibling && !row.previousElementSibling.classList.contains('lb-header')) {
+                row.parentNode.insertBefore(row, row.previousElementSibling);
+            } else if (dir === 1 && row.nextElementSibling) {
+                row.parentNode.insertBefore(row.nextElementSibling, row);
+            }
+            updateRanks();
+        }
+
+        function removePlayer(btn) {
+            if (confirm("Remove player?")) { btn.closest('.player-row').remove(); updateRanks(); }
+        }
+
+        function logout() { location.reload(); }
+        function showAddPlayerForm() { document.getElementById('add-player-form').style.display = 'block'; }
+        function hideAddPlayerForm() { document.getElementById('add-player-form').style.display = 'none'; }
+    </script>
+</body>
+</html>
